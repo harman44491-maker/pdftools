@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDF Studio — Web PDF Toolkit</title>
+  <meta name="description" content="A complete in-browser PDF toolkit: view, edit, annotate, convert, organize, compress, sign, protect and chat with your PDFs. Nothing is uploaded — everything runs in your browser." />
+  <meta name="github" content="https://github.com/harman44491-maker/pdftools" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">📄</span>
+      <span class="brand-name">PDF <b>Studio</b></span>
+      <span class="tagline">PDFgear-style toolkit · 100% in-browser</span>
+    </div>
+    <div class="topbar-actions">
+      <button id="btnGitHub" class="ghost-btn" title="View source on GitHub">GitHub</button>
+      <span class="privacy-pill" title="Your files never leave your device">🔒 Private · On-device</span>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <!-- Sidebar / Toolbar -->
+    <aside class="sidebar" id="sidebar">
+      <nav class="tool-nav">
+        <button class="tool-btn active" data-tool="open" data-title="Open & View">
+          <span class="t-ico">📂</span><span class="t-name">Open / View</span>
+        </button>
+        <button class="tool-btn" data-tool="edit" data-title="Edit & Annotate">
+          <span class="t-ico">✏️</span><span class="t-name">Edit & Annotate</span>
+        </button>
+        <button class="tool-btn" data-tool="convert" data-title="Convert PDF">
+          <span class="t-ico">🔄</span><span class="t-name">Convert</span>
+        </button>
+        <button class="tool-btn" data-tool="organize" data-title="Organize Pages">
+          <span class="t-ico">🗂️</span><span class="t-name">Organize</span>
+        </button>
+        <button class="tool-btn" data-tool="compress" data-title="Compress PDF">
+          <span class="t-ico">📉</span><span class="t-name">Compress</span>
+        </button>
+        <button class="tool-btn" data-tool="protect" data-title="Protect & Sign">
+          <span class="t-ico">🔐</span><span class="t-name">Sign & Protect</span>
+        </button>
+        <button class="tool-btn" data-tool="ocr" data-title="OCR & Text">
+          <span class="t-ico">🔍</span><span class="t-name">OCR & Extract</span>
+        </button>
+        <button class="tool-btn" data-tool="ai" data-title="AI Copilot">
+          <span class="t-ico">🤖</span><span class="t-name">AI Copilot</span>
+        </button>
+      </nav>
+      <div class="sidebar-foot">
+        <button id="btnReset" class="ghost-btn" title="Clear everything and start fresh">Start over</button>
+      </div>
+    </aside>
+
+    <!-- Main Panel -->
+    <main class="main" id="main">
+      <!-- Open/View panel -->
+      <section class="panel" id="panel-open">
+        <div class="dropzone" id="dropzone">
+          <div class="dz-inner">
+            <div class="dz-icon">📄</div>
+            <h2>Drop your PDF files here</h2>
+            <p>or</p>
+            <label class="btn primary" for="file-open">Browse files</label>
+            <input type="file" id="file-open" accept=".pdf" multiple hidden />
+            <p class="dz-hint">Everything runs on your device. No upload, no tracking, 100% private.</p>
+          </div>
+        </div>
+        <div id="file-list" class="file-list"></div>
+        <div class="viewer-wrap" id="viewer-wrap" style="display:none">
+          <div class="viewer-toolbar">
+            <button id="pv-prev" title="Previous page">◀</button>
+            <span id="pv-page-num">1 / 1</span>
+            <button id="pv-next" title="Next page">▶</button>
+            <span class="sep"></span>
+            <label>Zoom</label>
+            <input type="range" id="pv-zoom" min="50" max="250" value="100" />
+            <span id="pv-zoom-val">100%</span>
+            <span class="spacer"></span>
+            <button id="pv-thumbs" class="ghost-btn">Thumbnails</button>
+          </div>
+          <div id="pdf-container" class="pdf-container"></div>
+        </div>
+      </section>
+
+      <!-- Edit panel -->
+      <section class="panel hidden" id="panel-edit">
+        <div class="panel-head"><h2>Edit & Annotate</h2><p>Open a PDF, then add text, highlights, drawings and notes on any page.</p></div>
+        <div class="annot-toolbar" id="annot-toolbar">
+          <button class="annot-tool active" data-tool2="highlight" title="Highlight">🖍️ Highlight</button>
+          <button class="annot-tool" data-tool2="strike" title="Strikethrough">⭘ Strike</button>
+          <button class="annot-tool" data-tool2="text" title="Add text note">🔤 Text</button>
+          <button class="annot-tool" data-tool2="draw" title="Freehand draw">✏️ Draw</button>
+          <span class="sep"></span>
+          <label>Color</label>
+          <input type="color" id="annot-color" value="#ffd400" />
+          <span class="spacer"></span>
+          <button id="btn-clear-annots" class="danger-btn">Clear annotations</button>
+          <button id="btn-export-annots" class="primary">Export annotated PDF</button>
+        </div>
+        <div id="edit-msg" class="hint-msg">Open a PDF in <b>Open / View</b> first, then annotate directly on the page below.</div>
+        <div class="pdf-container" id="edit-container"></div>
+      </section>
+
+      <!-- Convert panel -->
+      <section class="panel hidden" id="panel-convert">
+        <div class="panel-head"><h2>Convert</h2><p>PDF ⇄ Images / Text, or create a PDF from other files.</p></div>
+        <div class="card-grid">
+          <div class="card">
+            <h3>PDF → Images</h3>
+            <button class="primary" id="btn-pdf2img">Convert PDF to images</button>
+            <p class="card-hint">Download each page as a high-quality PNG.</p>
+          </div>
+          <div class="card">
+            <h3>PDF → Text</h3>
+            <button class="primary" id="btn-pdf2txt">Extract text</button>
+            <p class="card-hint">Extract all selectable text (English).</p>
+          </div>
+          <div class="card">
+            <h3>Images → PDF</h3>
+            <input type="file" id="file-img2pdf" accept="image/*" multiple hidden />
+            <button class="primary" id="btn-img2pdf">Create PDF from images</button>
+            <p class="card-hint">PNG / JPG / WebP / BMP into a single PDF.</p>
+          </div>
+          <div class="card">
+            <h3>Merge to PDF</h3>
+            <input type="file" id="file-mergepdf" accept=".pdf" multiple hidden />
+            <button class="primary" id="btn-merge2pdf">Convert documents to PDF</button>
+            <p class="card-hint">Combine multiple PDFs.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Organize panel -->
+      <section class="panel hidden" id="panel-organize">
+        <div class="panel-head"><h2>Organize Pages</h2><p>Merge, split, rotate, reorder and delete pages.</p></div>
+        <div class="row-btns">
+          <input type="file" id="file-org-merge" accept=".pdf" multiple hidden />
+          <button class="primary" id="btn-org-add">Add PDF(s) to organize</button>
+          <button class="primary" id="btn-org-apply">Apply changes</button>
+          <button class="primary" id="btn-org-download">Download organized PDF</button>
+        </div>
+        <p class="hint-msg">Tip: use the ◀ ▶ ↻ ✕ buttons on each thumbnail to reorder, rotate or delete.</p>
+        <div class="thumb-grid" id="org-thumb-grid"></div>
+      </section>
+
+      <!-- Compress panel -->
+      <section class="panel hidden" id="panel-compress">
+        <div class="panel-head"><h2>Compress PDF</h2><p>Reduce file size by downsampling embedded images.</p></div>
+        <div class="card">
+          <label>Quality (%): <b id="comp-quality-val">60</b></label>
+          <input type="range" id="comp-quality" min="10" max="100" value="60" />
+          <div class="stat-line">Original: <b id="comp-orig">—</b> &nbsp;→&nbsp; Compressed: <b id="comp-new">—</b></div>
+          <button class="primary" id="btn-compress">Compress current PDF</button>
+        </div>
+      </section>
+
+      <!-- Protect panel -->
+      <section class="panel hidden" id="panel-protect">
+        <div class="panel-head"><h2>Sign & Protect</h2><p>Password-protect, redact text, and sign your PDF.</p></div>
+        <div class="card-grid">
+          <div class="card">
+            <h3>🔐 Password protect</h3>
+            <input type="password" id="prot-pass" placeholder="Set a password" />
+            <button class="primary" id="btn-protect">Protect PDF</button>
+          </div>
+          <div class="card">
+            <h3>🚫 Redact text</h3>
+            <input type="text" id="redact-term" placeholder="Term to redact (e.g. invoice)" />
+            <button class="primary" id="btn-redact">Redact matching text</button>
+          </div>
+          <div class="card">
+            <h3>✍️ Sign PDF</h3>
+            <canvas id="sign-canvas" width="320" height="140"></canvas>
+            <div class="row-btns">
+              <button class="ghost-btn" id="btn-sign-clear">Clear</button>
+              <input type="color" id="sign-color" value="#1d4ed8" />
+              <button class="primary" id="btn-sign-apply">Apply signature</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- OCR panel -->
+      <section class="panel hidden" id="panel-ocr">
+        <div class="panel-head"><h2>OCR & Extract</h2><p>Recognize text in scanned / image-based PDFs using Tesseract.js (runs locally).</p></div>
+        <div class="card">
+          <label>Language: <select id="ocr-lang"><option value="eng">English</option><option value="hin">Hindi</option><option value="urd">Urdu</option><option value="spa">Spanish</option><option value="fra">French</option><option value="deu">German</option></select></label>
+          <button class="primary" id="btn-ocr">Run OCR on current PDF</button>
+          <div id="ocr-progress" class="progress hidden"><div id="ocr-progress-bar"></div></div>
+          <div id="ocr-result" class="ocr-result hidden"><h3>Recognized text</h3><pre id="ocr-text"></pre><button class="primary" id="btn-ocr-copy">Copy text</button></div>
+        </div>
+      </section>
+
+      <!-- AI panel -->
+      <section class="panel hidden" id="panel-ai">
+        <div class="panel-head"><h2>AI Copilot</h2><p>Chat with your PDF. Text is sent only to your chosen AI provider (optional API key never stored).</p></div>
+        <div class="card">
+          <label>Provider:
+            <select id="ai-provider">
+              <option value="openai">OpenAI (GPT)</option>
+              <option value="local">Local demo (offline)</option>
+            </select>
+          </label>
+          <label>API Key (optional, kept in memory only):
+            <input type="password" id="ai-key" placeholder="sk-..." />
+          </label>
+          <button class="primary" id="btn-ai-prepare">Build context from PDF</button>
+          <p id="ai-context-state" class="hint-msg">No context loaded yet.</p>
+          <div class="chat-box" id="ai-chat">
+            <div class="chat-msgs" id="ai-msgs"></div>
+            <div class="chat-input">
+              <input type="text" id="ai-user" placeholder="Ask a question about your PDF…" />
+              <button class="primary" id="btn-ai-send">Send</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Libs (CDN) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
